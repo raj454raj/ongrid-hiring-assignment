@@ -9,6 +9,7 @@ from flask_cors import CORS
 
 from config import Config
 from models import db, Category, Expense
+import math
 
 
 def create_app():
@@ -43,7 +44,10 @@ def create_app():
         c = Category.query.get(cid)
         if not c:
             return jsonify({"error": "not found"}), 404
-        Expense.query.filter_by(category_id=cid).update({"is_deleted": 1})
+        Expense.query.filter_by(category_id=cid).update({
+            "is_deleted": 1,
+            "category_id": None
+        })
         db.session.delete(c)
         db.session.commit()
         return jsonify({"ok": True})
@@ -84,6 +88,12 @@ def create_app():
         expense_date = data.get("expense_date")
         if category_id is None or amount is None or not expense_date:
             return jsonify({"error": "category_id, amount, expense_date required"}), 400
+        try:
+            amount = float(amount)
+            if not math.isfinite(amount) or amount <= 0:
+                raise ValueError
+        except (TypeError, ValueError):
+            return jsonify({"error": "amount must be a positive number"}), 400
         if not Category.query.get(int(category_id)):
             return jsonify({"error": "invalid category"}), 400
         e = Expense(
@@ -112,6 +122,8 @@ def create_app():
         e = Expense.query.get(eid)
         if not e:
             return jsonify({"error": "not found"}), 404
+        if e.is_deleted == 1:
+            return jsonify({"error": "already deleted"}), 404
         e.is_deleted = 1
         db.session.commit()
         return jsonify({"ok": True})
@@ -136,6 +148,8 @@ def create_app():
         by_cat = {}
         for e in active:
             key = e.category_id
+            if key is None:
+                continue
             if key not in by_cat:
                 by_cat[key] = {"category_id": key, "category_name": e.category.name if e.category else "", "total": 0.0}
             by_cat[key]["total"] += float(e.amount)

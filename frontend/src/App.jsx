@@ -38,18 +38,14 @@ function App() {
   }, []);
 
   const loadExpenses = useCallback(async () => {
-    const r = await fetch(
-      `${API}/expenses?page=${page}&per_page=${perPage}`
-    );
+    const r = await fetch(`${API}/expenses?page=${page}&per_page=${perPage}`);
     const data = await r.json();
     setExpenses(data.items || []);
     setTotal(data.total || 0);
   }, [page, perPage]);
 
   const loadMonthlyReport = useCallback(async () => {
-    const r = await fetch(
-      `${API}/reports/monthly?year=${year}&month=${month}`
-    );
+    const r = await fetch(`${API}/reports/monthly?year=${year}&month=${month}`);
     const data = await r.json();
     setMonthlyByCat(data.category_totals_for_chart || []);
   }, [year, month]);
@@ -59,9 +55,9 @@ function App() {
     try {
       const r = await fetch(`${API}/reports/monthly-trend`);
       const data = await r.json();
-      const series = data.monthly_series.map((row) => ({
-        month: row.month,
-        total: row.total,
+      const series = (data.trend_rows || []).map((row) => ({
+        period: row.period,
+        spend: row.spend,
       }));
       setTrendData(series);
     } catch (e) {
@@ -102,9 +98,11 @@ function App() {
   const addExpense = async (e) => {
     e.preventDefault();
     setMsg("");
-    const dateStr =
-      form.expense_date ||
-      new Date().toISOString().slice(0, 10);
+    if (!form.category_id) {
+      setMsg("Please select a category");
+      return;
+    }
+    const dateStr = form.expense_date || new Date().toISOString().slice(0, 10);
     const r = await fetch(`${API}/expenses`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -116,7 +114,7 @@ function App() {
       }),
     });
     if (r.ok) {
-      setForm((f) => ({ ...f, amount: "", description: "" }));
+      setForm({category_id: "",amount: "",description: "",expense_date: "",});
       loadExpenses();
       loadMonthlyReport();
       loadTrend();
@@ -133,8 +131,10 @@ function App() {
     loadTrend();
   };
 
-  const pageTotal = expenses.reduce((a, e) => a + e.amount, 0);
-  const totalPages = Math.max(1, Math.floor(total / perPage));
+  const pageTotal = expenses
+    .reduce((a, e) => a + parseFloat(e.amount || 0), 0)
+    .toFixed(2);
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
 
   return (
     <>
@@ -220,7 +220,9 @@ function App() {
       </div>
 
       <div className="card">
-        <h2>Reporting — {year}-{String(month).padStart(2, "0")}</h2>
+        <h2>
+          Reporting — {year}-{String(month).padStart(2, "0")}
+        </h2>
         <div className="row">
           <div>
             <label>Year</label>
@@ -246,14 +248,20 @@ function App() {
         </p>
         <div className="chart-wrap">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={monthlyByCat} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+            <BarChart
+              data={monthlyByCat}
+              margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+            >
               <CartesianGrid strokeDasharray="3 3" stroke="#38444d" />
               <XAxis dataKey="name" stroke="#8b98a5" />
               <YAxis stroke="#8b98a5" />
               <Tooltip
-                contentStyle={{ background: "#1a1f26", border: "1px solid #38444d" }}
+                contentStyle={{
+                  background: "#1a1f26",
+                  border: "1px solid #38444d",
+                }}
               />
-              <Bar dataKey="value" fill="#1d9bf0" name="Total" />
+              <Bar dataKey="amt" fill="#1d9bf0" name="Total" />
             </BarChart>
           </ResponsiveContainer>
         </div>
@@ -265,14 +273,20 @@ function App() {
         {!chartError && (
           <div className="chart-wrap">
             <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={trendData} margin={{ top: 8, right: 8, left: 0, bottom: 0 }}>
+              <BarChart
+                data={trendData}
+                margin={{ top: 8, right: 8, left: 0, bottom: 0 }}
+              >
                 <CartesianGrid strokeDasharray="3 3" stroke="#38444d" />
-                <XAxis dataKey="month" stroke="#8b98a5" />
+                <XAxis dataKey="period" stroke="#8b98a5" />
                 <YAxis stroke="#8b98a5" />
                 <Tooltip
-                  contentStyle={{ background: "#1a1f26", border: "1px solid #38444d" }}
+                  contentStyle={{
+                    background: "#1a1f26",
+                    border: "1px solid #38444d",
+                  }}
                 />
-                <Bar dataKey="total" fill="#7856ff" name="Spend" />
+                <Bar dataKey="spend" fill="#7856ff" name="Spend" />
               </BarChart>
             </ResponsiveContainer>
           </div>
