@@ -1,66 +1,22 @@
-## Bugs I Found and Fixed
+## Assignment submission guidelines
 
-While working on this assignment, I went through the backend and frontend code and found some issues that were affecting the application. I fixed the following problems.
+1. Find **atleast 5 issues** in the code base (Frontend and/or Backend)
+2. Record a video sharing your screen and turning on your video to explain how did you go about solving the assignment.
+3. Submit this form - https://forms.gle/AK9U6VjnuDFRS7R36
 
-### Backend Changes (`app.py`)
+### Evaluation Criteria
 
-**1. Pagination was showing incorrect records**
+- How have you reached at the bugs?
+- Quality of your solutions
+- After resolving all the bugs, the dashboard should look something like this - https://drive.google.com/file/d/1s07a-L_rAT8OgFg28D3gp-stxJJUHdd2/view?usp=sharing
 
-The offset calculation was incorrect. I changed it to `(page - 1) * per_page` so that the correct expenses are shown on each page.
+## Expense tracker (assignment)
 
-**2. Deleted expenses were still appearing**
+Flask API + React (Vite). MySQL for data.
 
-I added `filter_by(is_deleted=0)` to the expense query so deleted expenses are not shown in the list.
+Setup details are intentionally minimal — get the backend and frontend running, fix what breaks, and wire the app end-to-end.
 
-**3. Expense count was incorrect**
+- **backend/** — Flask application
+- **frontend/** — React application
 
-I changed the count calculation to `q.count()` so it counts only active expenses.
-
-### Frontend Changes (`App.js`)
-
-**4. Monthly trend was not loading correctly**
-
-The frontend was using `monthly_series`, but the backend was returning `trend_rows`. I updated the code to use the correct response.
-
-**5. Monthly trend data was not mapped correctly**
-
-I changed the mapping to use `period` and `spend` from the backend response.
-
-**6. Category chart was not displaying properly**
-
-I changed the chart data key from `value` to `amt` to match the backend data.
-
-**7. Total amount calculation was incorrect**
-
-I used `Number(e.amount)` because the amount was being treated as a string instead of a number.
-
-**8. Pagination was not calculating the last page correctly**
-
-I replaced `Math.floor()` with `Math.ceil()` so the last page is also counted.
-
-**9. Category dropdown was not clear**
-
-I changed the placeholder to `Select Category` so it is easier to understand.
-
-### Technologies Used
-
-- Python and Flask
-- React and Vite
-- MySQL
-- JavaScript
-
-### Testing
-
-I checked the following parts of the application:
-
-- Expense listing and pagination
-- Deleted expense filtering
-- Expense count
-- Category and expense forms
-- Monthly report chart
-- Monthly trend chart
-- Total amount calculation
-
-### Final Note
-
-I made these changes to fix the issues I found while going through the project. I kept the existing application structure and focused on making the current features work correctly.
+Setup the database and environment variables to connect.
