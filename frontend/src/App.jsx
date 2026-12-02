@@ -8,6 +8,8 @@ import {
   ResponsiveContainer,
   CartesianGrid,
 } from "recharts";
+import { sumExpenseAmounts } from "./expenseUtils.js";
+import { mapMonthlyCategoryReport } from "./reportUtils.js";
 
 const API = "/api";
 
@@ -51,7 +53,7 @@ function App() {
       `${API}/reports/monthly?year=${year}&month=${month}`
     );
     const data = await r.json();
-    setMonthlyByCat(data.category_totals_for_chart || []);
+    setMonthlyByCat(mapMonthlyCategoryReport(data));
   }, [year, month]);
 
   const loadTrend = useCallback(async () => {
@@ -59,9 +61,10 @@ function App() {
     try {
       const r = await fetch(`${API}/reports/monthly-trend`);
       const data = await r.json();
-      const series = data.monthly_series.map((row) => ({
-        month: row.month,
-        total: row.total,
+      const rows = Array.isArray(data?.trend_rows) ? data.trend_rows : [];
+      const series = rows.map((row) => ({
+        month: row?.period ?? "",
+        total: Number(row?.spend) || 0,
       }));
       setTrendData(series);
     } catch (e) {
@@ -133,8 +136,8 @@ function App() {
     loadTrend();
   };
 
-  const pageTotal = expenses.reduce((a, e) => a + e.amount, 0);
-  const totalPages = Math.max(1, Math.floor(total / perPage));
+  const pageTotal = sumExpenseAmounts(expenses);
+  const totalPages = Math.max(1, Math.ceil(total / perPage));
 
   return (
     <>
@@ -242,7 +245,7 @@ function App() {
           </div>
         </div>
         <p className="muted">
-          Sum on this page (strings): <strong>{String(pageTotal)}</strong>
+          Total on this page: <strong>{String(pageTotal)}</strong>
         </p>
         <div className="chart-wrap">
           <ResponsiveContainer width="100%" height="100%">
