@@ -20,7 +20,7 @@ h1 {
 }
 h2 {
   font-size: 1.1rem;
-  margin: 1.25rem 0 0.75rem;
+  margin: 0 0 0.75rem;
   color: #8b98a5;
   font-weight: 600;
 }
@@ -55,13 +55,17 @@ button {
   cursor: pointer;
   font-weight: 600;
 }
-button:hover {
+button:hover:not(:disabled) {
   background: #1a8cd8;
+}
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 button.danger {
   background: #f4212e;
 }
-button.danger:hover {
+button.danger:hover:not(:disabled) {
   background: #d91f2a;
 }
 button.ghost {
@@ -76,11 +80,46 @@ button.ghost {
   align-items: flex-end;
   margin-bottom: 0.75rem;
 }
+.field {
+  min-width: 140px;
+}
 label {
   display: block;
   font-size: 0.75rem;
   color: #8b98a5;
   margin-bottom: 0.25rem;
+}
+.category-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+.category-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: #0f1419;
+  border: 1px solid #2f3336;
+  border-radius: 999px;
+  padding: 0.25rem 0.65rem;
+  font-size: 0.85rem;
+}
+.chip-delete {
+  background: transparent;
+  color: #8b98a5;
+  padding: 0 0.2rem;
+  font-size: 1rem;
+  line-height: 1;
+  border-radius: 4px;
+}
+.chip-delete:hover:not(:disabled) {
+  background: transparent;
+  color: #f4212e;
+}
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
 }
 table {
   width: 100%;
@@ -111,8 +150,30 @@ th {
   gap: 0.5rem;
   align-items: center;
   margin-top: 1rem;
+  flex-wrap: wrap;
 }
 .chart-wrap {
   height: 280px;
   width: 100%;
+}
+.empty-state {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: #8b98a5;
+  font-size: 0.9rem;
+}
+
+@media (max-width: 640px) {
+  #root {
+    padding: 1rem;
+  }
+  .field,
+  input,
+  select {
+    max-width: 100%;
+    width: 100%;
+  }
+  .row {
+    align-items: stretch;
+  }
 }
