@@ -9,7 +9,7 @@ body {
   min-height: 100vh;
 }
 #root {
-  max-width: 960px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 1.5rem;
 }
@@ -20,16 +20,24 @@ h1 {
 }
 h2 {
   font-size: 1.1rem;
-  margin: 1.25rem 0 0.75rem;
+  margin: 0 0 0.75rem;
   color: #8b98a5;
   font-weight: 600;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.span-full {
+  grid-column: 1 / -1;
 }
 .card {
   background: #1a1f26;
   border-radius: 12px;
   padding: 1.25rem;
-  margin-bottom: 1rem;
   border: 1px solid #2f3336;
+  min-width: 0;
 }
 input,
 select,
@@ -44,7 +52,14 @@ select {
   padding: 0.5rem 0.75rem;
   border-radius: 8px;
   width: 100%;
-  max-width: 280px;
+}
+input:focus,
+select:focus {
+  outline: 2px solid #1d9bf0;
+  outline-offset: -1px;
+}
+input[type="date"] {
+  color-scheme: dark;
 }
 button {
   background: #1d9bf0;
@@ -54,12 +69,18 @@ button {
   border-radius: 8px;
   cursor: pointer;
   font-weight: 600;
+  white-space: nowrap;
 }
 button:hover {
   background: #1a8cd8;
 }
+button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
 button.danger {
   background: #f4212e;
+  padding: 0.35rem 0.75rem;
 }
 button.danger:hover {
   background: #d91f2a;
@@ -69,6 +90,9 @@ button.ghost {
   border: 1px solid #38444d;
   color: #e7e9ea;
 }
+button.ghost:hover:not(:disabled) {
+  background: #22303c;
+}
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -76,11 +100,54 @@ button.ghost {
   align-items: flex-end;
   margin-bottom: 0.75rem;
 }
+.field {
+  flex: 1 1 150px;
+  min-width: 0;
+}
+.field-grow {
+  flex: 1 1 240px;
+}
+.field-sm {
+  flex: 0 1 160px;
+}
 label {
   display: block;
   font-size: 0.75rem;
   color: #8b98a5;
   margin-bottom: 0.25rem;
+}
+.chips {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 0;
+}
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  background: #22303c;
+  border: 1px solid #38444d;
+  border-radius: 999px;
+  padding: 0.2rem 0.3rem 0.2rem 0.75rem;
+  font-size: 0.85rem;
+}
+.chip-remove {
+  background: transparent;
+  color: #8b98a5;
+  padding: 0 0.4rem;
+  border-radius: 999px;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+.chip-remove:hover {
+  background: #f4212e;
+  color: #fff;
+}
+.table-wrap {
+  overflow-x: auto;
 }
 table {
   width: 100%;
@@ -97,22 +164,119 @@ th {
   color: #8b98a5;
   font-weight: 600;
 }
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.nowrap {
+  white-space: nowrap;
+}
+.note {
+  word-break: break-word;
+}
+.actions {
+  text-align: right;
+}
 .error {
   color: #f4212e;
   font-size: 0.85rem;
-  margin-top: 0.5rem;
+  margin: 0.5rem 0;
 }
 .muted {
   color: #8b98a5;
   font-size: 0.85rem;
 }
+.muted strong {
+  color: #e7e9ea;
+}
+.empty {
+  text-align: center;
+  padding: 1.5rem 0;
+}
 .pager {
   display: flex;
+  flex-wrap: wrap;
   gap: 0.5rem;
   align-items: center;
   margin-top: 1rem;
 }
+.page-sum {
+  margin-left: auto;
+}
 .chart-wrap {
   height: 280px;
   width: 100%;
+}
+
+@media (max-width: 860px) {
+  .grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 520px) {
+  #root {
+    padding: 0.75rem;
+  }
+  .card {
+    padding: 1rem;
+  }
+  .row > button {
+    width: 100%;
+  }
+  .chart-wrap {
+    height: 220px;
+  }
+  thead {
+    display: none;
+  }
+  table,
+  tbody,
+  td {
+    display: block;
+  }
+  .expense-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "date amount"
+      "category actions"
+      "note note";
+    column-gap: 0.75rem;
+    align-items: center;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid #2f3336;
+  }
+  .expense-row td {
+    border: none;
+    padding: 0.1rem 0;
+  }
+  .expense-row .date {
+    grid-area: date;
+    color: #8b98a5;
+    font-size: 0.8rem;
+  }
+  .expense-row .category {
+    grid-area: category;
+    font-weight: 600;
+  }
+  .expense-row .num {
+    grid-area: amount;
+    font-weight: 600;
+  }
+  .expense-row .note {
+    grid-area: note;
+    color: #8b98a5;
+  }
+  .expense-row .note:empty {
+    display: none;
+  }
+  .expense-row .actions {
+    grid-area: actions;
+  }
+  .page-sum {
+    margin-left: 0;
+    width: 100%;
+  }
 }
